@@ -1,0 +1,37 @@
+name: build-gk7205v500-wifi
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Prepare
+        run: |
+          echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+          echo "BR2_DL_DIR=${GITHUB_WORKSPACE}/output/dl" >> ${GITHUB_ENV}
+
+      - name: Build firmware
+        run: |
+          export GIT_HASH=$(git rev-parse --short HEAD)
+          export GIT_BRANCH=${GITHUB_REF_NAME}
+          make BOARD=gk7205v500_ultimate 2>&1 | tee build.log
+          tail -30 build.log
+
+      - name: Check atbm module in image
+        run: |
+          ls -la output/images/
+          find output/target/lib/modules -name '*atbm*' -ls || true
+          sh .github/scripts/check_target_modules.sh || true
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: fw-gk7205v500-ultimate-wifi
+          path: output/images/openipc*.tgz
+          retention-days: 7
