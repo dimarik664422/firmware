@@ -36,4 +36,4 @@ else
 	key="psk=$psk"
 fi
 
-printf 'network={\n\tssid=%s\n\tscan_ssid=1\n\t%s\n}\n' "$hex" "$key"
+printf 'ctrl_interface=/var/run/wpa_supplicant\nnetwork={\n\tssid=%s\n\tscan_ssid=1\n\t%s\n}\n' "$hex" "$key"
