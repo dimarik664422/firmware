@@ -1,3 +1,6 @@
+> **Форк dimarik664422:** OpenIPC для Goke GK7205V500 с USB Wi-Fi ATBM603x (ATBM6012B).
+> Готовые образы и инструкция: [README_FORK.md](README_FORK.md) · [Releases](https://github.com/dimarik664422/firmware/releases/latest)
+
 ![OpenIPC logo][logo]
 
 ## Alternative open firmware for your IP camera
