@@ -34,6 +34,20 @@ NOR-split ≈ 13 МиБ, NAND ≈ 19 МиБ.
 - `.github/workflows/build-gk7205v500-wifi.yml` — отдельный workflow сборки
   этого профиля (в upstream также доступен штатный `build-one.yml`).
 
+
+## Что добавляется в прошивку
+
+После установки этой сборки в образе сразу есть:
+
+- **драйвер USB Wi-Fi ATBM603x** (`atbm603x_comb_wifi_usb.ko`) и его зависимости — адаптер ATBM6012B/ATBM603x определяется и работает без ручного копирования `.ko`;
+- **профиль `atbm603x-generic-usb`** в `/etc/wireless/usb`;
+- **`wpa_supplicant`**, **`wpa_passphrase`**, **`wpa_cli`** — подключение к Wi-Fi и Scan в WebUI;
+- **`iw`** — диагностика беспроводного интерфейса;
+- **`ctrl_interface=/var/run/wpa_supplicant`** в генерируемом конфиге — чтобы `wpa_cli` и кнопка Scan в WebUI видели демон;
+- **`pre-up mkdir -p /var/run/wpa_supplicant`** — чтобы сокет `wpa_supplicant` создавался до запуска.
+
+Итого: Wi-Fi на ATBM603x поднимается «из коробки» — после прошивки достаточно задать `wlandev`, `wlanssid` и `wlanpass` (или выбрать адаптер и сеть в WebUI).
+
 Сборки публикуются в **Releases** как `nightly-bisect-<sha7>-<дата>-<время>`;
 последняя удачная сборка помечается как **Latest**.
 
