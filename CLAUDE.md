@@ -150,6 +150,8 @@ directory into its kernel, and the camera's owner picks theirs with `fw_setenv d
 (several: `a,b`, a whole tree only first) and a reboot. Neither can change `/memory` or
 `/reserved-memory`, and the bootloader's `/chosen` always wins. If a name is missing or does not
 apply, the kernel logs why and boots the family's tree unchanged.
+On Novatek the tree comes from the bootloader and has no symbols: an overlay there names its
+nodes by path (`&{/i2c@f0220000}`), not by label, and cannot change `/hdal-memory/media` either.
 
 ### Change or add a package
 
@@ -237,9 +239,9 @@ in its own header, and `build-summary.py --self-test` only matters if you edit `
 git diff --name-only origin/master | python3 .github/scripts/ci-matrix.py --stdin
 ```
 
-A change to `general/package/Config.in` builds every board unless the selector can see that it
-only adds or drops `source` lines. CI reads that from the pull request's diff. To get the same
-answer locally, pass the diff:
+A change to `general/package/Config.in` that only adds or drops `source` lines also builds boards
+that enable those packages. CI reads that from the pull request's diff. To get the same answer
+locally, pass the diff:
 
 ```sh
 git diff origin/master -- general/package/Config.in > /tmp/index.diff
@@ -372,9 +374,12 @@ the first time.
 ## CI
 
 `.github/scripts/ci-matrix.py` derives the build matrix from the paths a pull request touches,
-using the real Kconfig `select` and `_DEPENDENCIES` graph. Recognising a path can only *narrow*
-the matrix; shared code, the overlay, the build system and anything it has never heard of widen
-back to everything. A misclassification therefore costs runner time, never coverage.
+using the real Kconfig `select` and `_DEPENDENCIES` graph. A pull request never builds every
+board. It builds the affected ones, or a sample of them above `MAX_AFFECTED`, plus the smoke set
+(one board per way the build can differ) for shared code, the overlay, the build system and
+anything the script has never heard of. The nightly builds the rest, so a green pull request does
+not prove every board. For a change that needs that, such as one that grows every image, a
+maintainer sets the `ci:full` label.
 
 Two things worth knowing before you open the pull request:
 
